@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// User accounts - linked to Supabase Auth
+model User {
+  id            String    @id @db.Uuid // This will be the Supabase auth.users id
+  username      String    @unique
+  email         String?   @unique
+  avatar_url    String?
+  karma         Int       @default(10)
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  last_login    DateTime? @db.Timestamptz(6)
+
+  // Relations
+  stats              PlayerStats?
+  hostedGames        Game[]        @relation("GameHost")
+  gamePlayers        GamePlayer[]
+  sentRequests       Friendship[]  @relation("FriendshipSender")
+  receivedRequests   Friendship[]  @relation("FriendshipReceiver")
+
+  @@index([email], map: "idx_users_email")
+  @@index([username], map: "idx_users_username")
+  @@map("users")
+}
+
+// Player statistics
+model PlayerStats {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id                 String   @unique @db.Uuid
+  user                    User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  games_played            Int      @default(0)
+  games_won               Int      @default(0)
+  total_playtime_minutes  Int      @default(0)
+  total_points            Int      @default(0)
+  average_points_per_game Float    @default(0)
+  updated_at              DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@index([user_id], map: "idx_player_stats_user_id")
+  @@map("player_stats")
+}
+
+// Friendships between users
+model Friendship {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sender_id   String           @db.Uuid
+  receiver_id String           @db.Uuid
+  status      FriendshipStatus @default(PENDING)
+  created_at  DateTime         @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime         @default(now()) @updatedAt @db.Timestamptz(6)
+
+  sender      User @relation("FriendshipSender", fields: [sender_id], references: [id], onDelete: Cascade)
+  receiver    User @relation("FriendshipReceiver", fields: [receiver_id], references: [id], onDelete: Cascade)
+
+  @@unique([sender_id, receiver_id])
+  @@index([sender_id], map: "idx_friendships_sender")
+  @@index([receiver_id], map: "idx_friendships_receiver")
+  @@index([status], map: "idx_friendships_status")
+  @@map("friendships")
+}
+
+// Game rooms / sessions
+model Game {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  room_code   String      @unique
+  name        String
+  status      GameStatus  @default(WAITING)
+  max_players Int         @default(6)
+  turn_timer  Int         @default(60)
+  host_id     String      @db.Uuid
+  host        User        @relation("GameHost", fields: [host_id], references: [id])
+  game_state  Json?
+  created_at  DateTime    @default(now()) @db.Timestamptz(6)
+  started_at  DateTime?   @db.Timestamptz(6)
+  finished_at DateTime?   @db.Timestamptz(6)
+  winner_id   String?     @db.Uuid
+
+  players     GamePlayer[]
+
+  @@index([host_id], map: "idx_games_host_id")
+  @@index([room_code], map: "idx_games_room_code")
+  @@index([status], map: "idx_games_status")
+  @@map("games")
+}
+
+// Players in a game
+model GamePlayer {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  game_id        String      @db.Uuid
+  game           Game        @relation(fields: [game_id], references: [id], onDelete: Cascade)
+  user_id        String      @db.Uuid
+  user           User        @relation(fields: [user_id], references: [id])
+  color          PlayerColor
+  turn_order     Int
+  is_ready       Boolean     @default(false)
+  is_connected   Boolean     @default(true)
+  final_points   Int?
+  final_position Int?
+  joined_at      DateTime    @default(now()) @db.Timestamptz(6)
+
+  @@unique([game_id, user_id])
+  @@unique([game_id, color])
+  @@unique([game_id, turn_order])
+  @@index([game_id], map: "idx_game_players_game_id")
+  @@index([user_id], map: "idx_game_players_user_id")
+  @@map("game_players")
+}
+
+// Enums
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  BLOCKED
+}
+
+enum GameStatus {
+  WAITING
+  STARTING
+  PLAYING
+  PAUSED
+  FINISHED
+}
+
+enum PlayerColor {
+  RED
+  BLUE
+  GREEN
+  YELLOW
+  PURPLE
+  CYAN
+  ORANGE
+  PINK
+}

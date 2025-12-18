@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+/* Catan Clone - Dark Strategy Theme */
+
+@theme inline {
+  /* ===== UI THEME COLORS ===== */
+  
+  /* Backgrounds */
+  --color-bg-app: #1F2933;
+  --color-bg-secondary: #2D3748;
+  --color-bg-card: #374151;
+  --color-bg-hover: #4B5563;
+  
+  /* Text */
+  --color-text-primary: #F9FAFB;
+  --color-text-secondary: #D1D5DB;
+  --color-text-muted: #9CA3AF;
+  
+  /* Borders */
+  --color-border: #4B5563;
+  --color-border-subtle: #374151;
+  
+  /* State Colors */
+  --color-primary: #38BDF8;
+  --color-primary-hover: #0EA5E9;
+  --color-success: #22C55E;
+  --color-warning: #F59E0B;
+  --color-error: #DC2626;
+  --color-disabled: #6B7280;
+  
+  /* ===== BOARD & ENVIRONMENT ===== */
+  --color-ocean: #4A6FA5;
+  --color-desert: #D6B98C;
+  --color-forest: #2F6F4E;
+  --color-hills: #B55239;
+  --color-mountains: #6B7280;
+  --color-fields: #E3B341;
+  --color-pasture: #8BC34A;
+  --color-robber: #111827;
+  
+  /* ===== PLAYER COLORS (6-8 Players) ===== */
+  --color-player-red: #E11D48;
+  --color-player-blue: #2563EB;
+  --color-player-green: #16A34A;
+  --color-player-yellow: #F59E0B;
+  --color-player-purple: #7C3AED;
+  --color-player-cyan: #06B6D4;
+  --color-player-orange: #EA580C;
+  --color-player-pink: #EC4899;
+  
+  /* ===== MONETIZATION ACCENTS ===== */
+  --color-gold: #FBBF24;
+  --color-premium: #8B5CF6;
+  
+  /* ===== FONTS ===== */
+  --font-display: 'Fredoka', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}
+
+/* Base styles */
+body {
+  background: var(--color-bg-app);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+}
+
+/* Selection */
+::selection {
+  background: var(--color-primary);
+  color: var(--color-bg-app);
+}
+
+/* Focus ring */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* Animations */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(56, 189, 248, 0);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s infinite;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
