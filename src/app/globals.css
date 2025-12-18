@@ -38,6 +38,14 @@
   --color-pasture: #8BC34A;
   --color-robber: #111827;
   
+  /* Tile gradient backgrounds */
+  --color-tile-forest: linear-gradient(135deg, #2F6F4E 0%, #1a4d35 100%);
+  --color-tile-pasture: linear-gradient(135deg, #8BC34A 0%, #689F38 100%);
+  --color-tile-fields: linear-gradient(135deg, #E3B341 0%, #D4A12A 100%);
+  --color-tile-hills: linear-gradient(135deg, #B55239 0%, #8B3A28 100%);
+  --color-tile-mountains: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
+  --color-tile-desert: linear-gradient(135deg, #D6B98C 0%, #C4A66A 100%);
+  
   /* ===== PLAYER COLORS (6-8 Players) ===== */
   --color-player-red: #E11D48;
   --color-player-blue: #2563EB;
@@ -122,4 +130,9 @@ body {
 
 .animate-slide-up {
   animation: slide-up 0.3s ease-out;
+}
+
+/* Radial gradient background */
+.bg-gradient-radial {
+  background: radial-gradient(circle at center, var(--tw-gradient-from), var(--tw-gradient-to));
 }
